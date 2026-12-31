@@ -1,5 +1,4 @@
-
-name: Build Cow live APK
+name: Build Donkey Live APK
 
 on:
   push:
@@ -13,7 +12,7 @@ jobs:
 
     steps:
       - name: Get project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Java
         uses: actions/setup-java@v5
@@ -26,7 +25,7 @@ jobs:
         with:
           channel: stable
 
-      - name: Prepare Android project
+      - name: Prepare Android
         run: flutter create --platforms=android .
 
       - name: Get dependencies
