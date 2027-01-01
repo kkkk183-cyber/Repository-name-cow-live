@@ -29,6 +29,20 @@ jobs:
       - name: Prepare Android
         run: flutter create --platforms=android .
 
+      - name: Enable 3D Viewer
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s = s.replace(
+              "<application",
+              '<application android:usesCleartextTraffic="true"',
+              1
+          )
+          p.write_text(s)
+          PY
+
       - name: Get dependencies
         run: flutter pub get
 
