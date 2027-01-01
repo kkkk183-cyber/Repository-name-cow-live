@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
@@ -27,12 +28,10 @@ class LiveScreen extends StatefulWidget {
 
 class _LiveScreenState extends State<LiveScreen> {
   int gifts = 0;
-  bool showModel = false;
 
   void receiveGift() {
     setState(() {
       gifts++;
-      showModel = true;
     });
   }
 
@@ -42,56 +41,55 @@ class _LiveScreenState extends State<LiveScreen> {
       backgroundColor: const Color(0xFF17251C),
       appBar: AppBar(
         title: const Text('Donkey Live'),
+        backgroundColor: const Color(0xFF17251C),
       ),
       body: Stack(
-        alignment: Alignment.center,
         children: [
-          Center(
+          Positioned.fill(
+            child: ModelViewer(
+              key: const ValueKey('donkey-model'),
+              src: 'assets/donkey.glb',
+              alt: '3D Donkey',
+              loading: Loading.eager,
+              reveal: Reveal.auto,
+              ar: false,
+              autoPlay: true,
+              autoRotate: true,
+              cameraControls: false,
+              backgroundColor: const Color(0xFF17251C),
+            ),
+          ),
+          SafeArea(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                const SizedBox(height: 15),
                 const Text(
-                  'LIVE',
+                  '🔴 LIVE',
                   style: TextStyle(
                     color: Colors.red,
-                    fontSize: 30,
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 25),
-                const Text('Welcome to Donkey Live'),
-                const SizedBox(height: 25),
+                const Spacer(),
                 Text(
                   'Gifts: $gifts',
-                  style: const TextStyle(fontSize: 28),
+                  style: const TextStyle(
+                    fontSize: 27,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                const SizedBox(height: 30),
-                ElevatedButton(
-                  onPressed: receiveGift,
-                  child: const Text('Send Gift'),
+                const SizedBox(height: 15),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 25),
+                  child: ElevatedButton(
+                    onPressed: receiveGift,
+                    child: const Text('Send Gift'),
+                  ),
                 ),
               ],
             ),
           ),
-
-          if (showModel)
-            Positioned(
-              top: 10,
-              left: 0,
-              right: 0,
-              height: 330,
-              child: ModelViewer(
-                key: const ValueKey('test-model'),
-                src: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
-                alt: 'Astronaut',
-                loading: Loading.eager,
-                reveal: Reveal.auto,
-                ar: false,
-                autoPlay: true,
-                autoRotate: true,
-                cameraControls: true,
-                backgroundColor: Colors.transparent,
-              ),
-            ),
         ],
       ),
     );
