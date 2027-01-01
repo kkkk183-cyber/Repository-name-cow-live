@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
@@ -54,6 +53,8 @@ class _LiveScreenState extends State<LiveScreen> {
               reveal: Reveal.auto,
               ar: false,
               autoPlay: true,
+              animationName: 'Walk',
+              animationCrossfadeDuration: 500,
               autoRotate: true,
               cameraControls: false,
               backgroundColor: const Color(0xFF17251C),
@@ -64,7 +65,7 @@ class _LiveScreenState extends State<LiveScreen> {
               children: [
                 const SizedBox(height: 15),
                 const Text(
-                  '🔴 LIVE',
+                  'LIVE',
                   style: TextStyle(
                     color: Colors.red,
                     fontSize: 25,
