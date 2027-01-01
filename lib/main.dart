@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
@@ -55,7 +56,7 @@ class _LiveScreenState extends State<LiveScreen> {
               autoPlay: true,
               animationName: 'Walk',
               animationCrossfadeDuration: 500,
-              autoRotate: true,
+              autoRotate: false,
               cameraControls: false,
               backgroundColor: const Color(0xFF17251C),
             ),
