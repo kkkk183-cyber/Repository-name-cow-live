@@ -1,8 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
-void main() => runApp(const DonkeyLiveApp());
+void main() {
+  runApp(const DonkeyLiveApp());
+}
 
 class DonkeyLiveApp extends StatelessWidget {
   const DonkeyLiveApp({super.key});
@@ -39,7 +40,9 @@ class _LiveScreenState extends State<LiveScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF17251C),
-      appBar: AppBar(title: const Text('Donkey Live')),
+      appBar: AppBar(
+        title: const Text('Donkey Live'),
+      ),
       body: Stack(
         alignment: Alignment.center,
         children: [
@@ -47,13 +50,20 @@ class _LiveScreenState extends State<LiveScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('LIVE',
-                    style: TextStyle(color: Colors.red, fontSize: 30)),
+                const Text(
+                  'LIVE',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontSize: 30,
+                  ),
+                ),
                 const SizedBox(height: 25),
                 const Text('Welcome to Donkey Live'),
                 const SizedBox(height: 25),
-                Text('Gifts: $gifts',
-                    style: const TextStyle(fontSize: 28)),
+                Text(
+                  'Gifts: $gifts',
+                  style: const TextStyle(fontSize: 28),
+                ),
                 const SizedBox(height: 30),
                 ElevatedButton(
                   onPressed: receiveGift,
@@ -62,6 +72,7 @@ class _LiveScreenState extends State<LiveScreen> {
               ],
             ),
           ),
+
           if (showDonkey)
             Positioned(
               top: 10,
@@ -69,12 +80,18 @@ class _LiveScreenState extends State<LiveScreen> {
               right: 0,
               height: 330,
               child: ModelViewer(
+                key: const ValueKey('donkey-model'),
                 src: 'assets/donkey.glb',
                 alt: 'Donkey',
+                loading: Loading.eager,
+                reveal: Reveal.auto,
+                ar: false,
                 autoPlay: true,
-                autoRotate: true,
+                animationName: 'Graze',
+                autoRotate: false,
                 cameraControls: true,
                 backgroundColor: Colors.transparent,
+                debugLogging: true,
               ),
             ),
         ],
