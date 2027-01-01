@@ -1,4 +1,5 @@
 
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
@@ -30,6 +31,7 @@ class LiveScreen extends StatefulWidget {
 class _LiveScreenState extends State<LiveScreen> {
   int gifts = 0;
   bool showDonkey = false;
+  Timer? donkeyTimer;
 
   void receiveGift() {
     setState(() {
@@ -37,13 +39,24 @@ class _LiveScreenState extends State<LiveScreen> {
       showDonkey = true;
     });
 
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted) {
-        setState(() {
-          showDonkey = false;
-        });
-      }
-    });
+    donkeyTimer?.cancel();
+
+    donkeyTimer = Timer(
+      const Duration(seconds: 8),
+      () {
+        if (mounted) {
+          setState(() {
+            showDonkey = false;
+          });
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    donkeyTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -55,6 +68,7 @@ class _LiveScreenState extends State<LiveScreen> {
         centerTitle: true,
       ),
       body: Stack(
+        alignment: Alignment.center,
         children: [
           Center(
             child: Column(
@@ -64,21 +78,21 @@ class _LiveScreenState extends State<LiveScreen> {
                   'LIVE',
                   style: TextStyle(
                     color: Colors.red,
-                    fontSize: 28,
+                    fontSize: 30,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 25),
                 const Text(
                   'Welcome to Donkey Live',
-                  style: TextStyle(fontSize: 20),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  'Gifts: $gifts',
-                  style: const TextStyle(fontSize: 24),
+                  style: TextStyle(fontSize: 21),
                 ),
                 const SizedBox(height: 25),
+                Text(
+                  'Gifts: $gifts',
+                  style: const TextStyle(fontSize: 28),
+                ),
+                const SizedBox(height: 30),
                 ElevatedButton(
                   onPressed: receiveGift,
                   child: const Text('Send Gift'),
@@ -86,17 +100,21 @@ class _LiveScreenState extends State<LiveScreen> {
               ],
             ),
           ),
+
           if (showDonkey)
-            const Center(
-              child: SizedBox(
-                width: 300,
-                height: 300,
-                child: ModelViewer(
-                  src: 'assets/donkey.glb',
-                  autoPlay: true,
-                  cameraControls: true,
-                  autoRotate: true,
-                  backgroundColor: Colors.transparent,
+            Positioned.fill(
+              child: Center(
+                child: SizedBox(
+                  width: 330,
+                  height: 330,
+                  child: ModelViewer(
+                    key: ValueKey(gifts),
+                    src: 'assets/donkey.glb',
+                    autoPlay: true,
+                    autoRotate: true,
+                    cameraControls: true,
+                    backgroundColor: Colors.transparent,
+                  ),
                 ),
               ),
             ),
