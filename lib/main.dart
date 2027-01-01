@@ -27,12 +27,12 @@ class LiveScreen extends StatefulWidget {
 
 class _LiveScreenState extends State<LiveScreen> {
   int gifts = 0;
-  bool showDonkey = false;
+  bool showModel = false;
 
   void receiveGift() {
     setState(() {
       gifts++;
-      showDonkey = true;
+      showModel = true;
     });
   }
 
@@ -73,25 +73,23 @@ class _LiveScreenState extends State<LiveScreen> {
             ),
           ),
 
-          if (showDonkey)
+          if (showModel)
             Positioned(
               top: 10,
               left: 0,
               right: 0,
               height: 330,
               child: ModelViewer(
-                key: const ValueKey('donkey-model'),
-                src: 'assets/donkey.glb',
-                alt: 'Donkey',
+                key: const ValueKey('test-model'),
+                src: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+                alt: 'Astronaut',
                 loading: Loading.eager,
                 reveal: Reveal.auto,
                 ar: false,
                 autoPlay: true,
-                animationName: 'Graze',
-                autoRotate: false,
+                autoRotate: true,
                 cameraControls: true,
                 backgroundColor: Colors.transparent,
-                debugLogging: true,
               ),
             ),
         ],
