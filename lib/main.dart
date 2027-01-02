@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 void main() {
@@ -166,7 +165,7 @@ class _LiveScreenState extends State<LiveScreen> {
         fit: StackFit.expand,
         children: [
           Positioned.fill(
-            child: SvgPicture.asset('assets/meadow.svg', fit: BoxFit.cover),
+            child: Image.asset('assets/meadow.jpg', fit: BoxFit.cover),
           ),
           ModelViewer(
             key: ValueKey('donkey-model-viewer-$_viewerAttempt'),
