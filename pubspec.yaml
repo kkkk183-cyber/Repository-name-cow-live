@@ -22,5 +22,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/hiker-rigged.glb
     - assets/donkey.glb
     - assets/meadow.jpg

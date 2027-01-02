@@ -171,6 +171,14 @@ class _LiveScreenState extends State<LiveScreen>
     final token = ++_actionToken;
     _animationReturnTimer?.cancel();
 
+    if (!mounted) return;
+
+    // Briefly switch back to the default walk so repeated gifts replay Run.
+    if (_animationName == animation) {
+      setState(() => _animationName = 'Walk');
+      await Future.delayed(const Duration(milliseconds: 140));
+    }
+
     if (!mounted || token != _actionToken) return;
 
     setState(() => _animationName = animation);
@@ -340,27 +348,29 @@ class _LiveScreenState extends State<LiveScreen>
             ),
           ),
           Positioned(
-            left: 0,
-            right: 0,
-            top: screenHeight * 0.12,
-            bottom: screenHeight * 0.17,
+            left: MediaQuery.sizeOf(context).width * 0.04,
+            right: MediaQuery.sizeOf(context).width * 0.04,
+            top: screenHeight * 0.14,
+            bottom: screenHeight * 0.22,
             child: ModelViewer(
-              key: ValueKey('human-model-viewer-$_viewerAttempt'),
-              src: 'https://grab3d.com/dl/hiker-rigged/hiker-rigged.glb',
-              alt: 'شخصية بشرية ثلاثية الأبعاد',
+              key: ValueKey('hiker-model-viewer-$_viewerAttempt'),
+              // Bundled locally in the APK: no external download or CORS failure.
+              src: 'assets/hiker-rigged.glb',
+              alt: 'شخصية Hiker بشرية ثلاثية الأبعاد',
               loading: Loading.eager,
               reveal: Reveal.auto,
               ar: false,
               animationName: _animationName,
-              animationCrossfadeDuration: 250,
+              animationCrossfadeDuration: 350,
               autoPlay: true,
               autoRotate: false,
               cameraControls: false,
-              cameraOrbit: '0deg 75deg 430%',
-              fieldOfView: '40deg',
+              cameraOrbit: '0deg 75deg 160%',
+              cameraTarget: '0m 0.9m 0m',
+              fieldOfView: '30deg',
               shadowIntensity: 1.0,
-              shadowSoftness: 0.85,
-              exposure: 1.1,
+              shadowSoftness: 0.9,
+              exposure: 1.15,
               debugLogging: false,
               backgroundColor: Colors.transparent,
             ),
@@ -382,7 +392,7 @@ class _LiveScreenState extends State<LiveScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
-                      'الشخصية البشرية لم يكتمل تحميلها. افحص اتصال الإنترنت وحدّث Android System WebView وGoogle Chrome من متجر Play، ثم اضغط إعادة المحاولة.',
+                      'تعذر عرض المجسّم ثلاثي الأبعاد. حدّث Chrome وAndroid System WebView من متجر Play، ثم اضغط إعادة المحاولة.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white, fontSize: 13),
                     ),
