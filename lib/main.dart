@@ -7,17 +7,17 @@ import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const DonkeyLiveApp());
+  runApp(const WorldLiveApp());
 }
 
-class DonkeyLiveApp extends StatelessWidget {
-  const DonkeyLiveApp({super.key});
+class WorldLiveApp extends StatelessWidget {
+  const WorldLiveApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Donkey Live',
+      title: 'World Live',
       theme: ThemeData.dark(),
       home: const LiveScreen(),
     );
@@ -321,8 +321,8 @@ class _LiveScreenState extends State<LiveScreen>
             bottom: screenHeight * 0.17,
             child: ModelViewer(
               key: ValueKey('donkey-model-viewer-$_viewerAttempt'),
-              src: 'assets/donkey.glb',
-              alt: 'حمار ثلاثي الأبعاد',
+              src: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb',
+              alt: 'شخصية بشرية ثلاثية الأبعاد',
               loading: Loading.eager,
               reveal: Reveal.auto,
               ar: false,
@@ -366,7 +366,7 @@ class _LiveScreenState extends State<LiveScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
-                      'الحمار لم يكتمل تحميله. افحص اتصال الإنترنت وحدّث Android System WebView وGoogle Chrome من متجر Play، ثم اضغط إعادة المحاولة.',
+                      'الشخصية البشرية لم يكتمل تحميلها. افحص اتصال الإنترنت وحدّث Android System WebView وGoogle Chrome من متجر Play، ثم اضغط إعادة المحاولة.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white, fontSize: 13),
                     ),
@@ -388,7 +388,7 @@ class _LiveScreenState extends State<LiveScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'DONKEY LIVE',
+                        'WORLD LIVE',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -441,7 +441,7 @@ class _LiveScreenState extends State<LiveScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'جرّب حركات الحمار',
+                        'جرّب تفاعلات الشخصية',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
