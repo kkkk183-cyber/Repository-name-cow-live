@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const DonkeyLiveApp());
 }
 
@@ -13,6 +13,7 @@ class DonkeyLiveApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      title: 'Donkey Live',
       theme: ThemeData.dark(),
       home: const LiveScreen(),
     );
@@ -28,65 +29,143 @@ class LiveScreen extends StatefulWidget {
 
 class _LiveScreenState extends State<LiveScreen> {
   int gifts = 0;
+  int likes = 0;
+  int followers = 0;
+  int shares = 0;
 
-  void receiveGift() {
-    setState(() {
-      gifts++;
-    });
+  void _addGift() => setState(() => gifts++);
+  void _addLike() => setState(() => likes++);
+  void _addFollower() => setState(() => followers++);
+  void _addShare() => setState(() => shares++);
+
+  Widget _counter(IconData icon, String label, int value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 19, color: Colors.white),
+          const SizedBox(height: 3),
+          Text(
+            '$value',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          Text(label, style: const TextStyle(fontSize: 11)),
+        ],
+      ),
+    );
+  }
+
+  Widget _testButton(String label, IconData icon, VoidCallback onPressed) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: ElevatedButton.icon(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 17),
+          label: Text(label, style: const TextStyle(fontSize: 11)),
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            backgroundColor: const Color(0xFF315B3E),
+            foregroundColor: Colors.white,
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF17251C),
-      appBar: AppBar(
-        title: const Text('Donkey Live'),
-        backgroundColor: const Color(0xFF17251C),
-      ),
       body: Stack(
+        fit: StackFit.expand,
         children: [
-          Positioned.fill(
-            child: ModelViewer(
-              key: const ValueKey('donkey-model'),
-              src: 'assets/donkey.glb',
-              alt: '3D Donkey',
-              loading: Loading.eager,
-              reveal: Reveal.auto,
-              ar: false,
-              autoPlay: true,
-              animationName: 'Walk',
-              animationCrossfadeDuration: 500,
-              autoRotate: false,
-              cameraControls: false,
-              backgroundColor: const Color(0xFF17251C),
-            ),
+          const ColoredBox(color: Color(0xFF17251C)),
+          ModelViewer(
+            key: const ValueKey('donkey-model-viewer'),
+            src: 'assets/donkey.glb',
+            alt: '3D donkey',
+            loading: Loading.eager,
+            reveal: Reveal.auto,
+            ar: false,
+            autoPlay: true,
+            autoRotate: false,
+            cameraControls: false,
+            backgroundColor: const Color(0xFF17251C),
           ),
           SafeArea(
             child: Column(
               children: [
-                const SizedBox(height: 15),
-                const Text(
-                  'LIVE',
-                  style: TextStyle(
-                    color: Colors.red,
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'DONKEY LIVE',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          '● LIVE',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _counter(Icons.card_giftcard, 'هدايا', gifts),
+                    _counter(Icons.favorite, 'إعجابات', likes),
+                    _counter(Icons.person_add, 'متابعون', followers),
+                    _counter(Icons.share, 'مشاركات', shares),
+                  ],
                 ),
                 const Spacer(),
-                Text(
-                  'Gifts: $gifts',
-                  style: const TextStyle(
-                    fontSize: 27,
-                    fontWeight: FontWeight.bold,
+                Container(
+                  margin: const EdgeInsets.fromLTRB(10, 0, 10, 12),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Colors.white24),
                   ),
-                ),
-                const SizedBox(height: 15),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 25),
-                  child: ElevatedButton(
-                    onPressed: receiveGift,
-                    child: const Text('Send Gift'),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'أزرار تجربة العدادات',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          _testButton('هدية', Icons.card_giftcard, _addGift),
+                          _testButton('إعجاب', Icons.favorite, _addLike),
+                          _testButton('متابعة', Icons.person_add, _addFollower),
+                          _testButton('مشاركة', Icons.share, _addShare),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
