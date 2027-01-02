@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
@@ -30,7 +31,16 @@ class LiveScreen extends StatefulWidget {
   State<LiveScreen> createState() => _LiveScreenState();
 }
 
-class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateMixin {
+class _LiveScreenState extends State<LiveScreen>
+    with SingleTickerProviderStateMixin {
+  static const String _backgroundUrl =
+      'https://images.unsplash.com/photo-1761415478277-0264290b398f?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1400';
+
+  static const String _rainAudioUrl =
+      'https://upload.wikimedia.org/wikipedia/commons/0/0e/Rain_%281%29.ogg';
+  static const String _musicAudioUrl =
+      'https://upload.wikimedia.org/wikipedia/commons/1/1f/Promise.ogg';
+
   bool _showViewerHelp = false;
   int _viewerAttempt = 0;
   int gifts = 0;
@@ -38,38 +48,108 @@ class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateM
   int followers = 0;
   int shares = 0;
 
-  // These names were read from the animations embedded in assets/donkey.glb.
-  static const List<String> _idleCycle = [
-    'Idle',
-    'Walk',
-    'Graze',
-    'Walk',
-    'Trot',
-    'Idle',
-  ];
-  int _cycleIndex = 0;
   String _animationName = 'Idle';
-  Timer? _animationTimer;
+  Timer? _animationReturnTimer;
+  int _actionToken = 0;
+
   late final AnimationController _weatherController;
+  late final AudioPlayer _rainPlayer;
+  late final AudioPlayer _musicPlayer;
+
+  bool _rainEnabled = true;
+  bool _musicEnabled = true;
 
   @override
   void initState() {
     super.initState();
-    _weatherController = AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat();
+
+    _weatherController =
+        AnimationController(vsync: this, duration: const Duration(seconds: 15))
+          ..repeat();
+
+    _rainPlayer = AudioPlayer();
+    _musicPlayer = AudioPlayer();
+
     _startViewerCheck();
-    _animationTimer = Timer.periodic(const Duration(seconds: 7), (_) {
-      if (!mounted) return;
-      setState(() {
-        _cycleIndex = (_cycleIndex + 1) % _idleCycle.length;
-        _animationName = _idleCycle[_cycleIndex];
-      });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startAudio();
     });
+  }
+
+  Future<void> _startAudio() async {
+    try {
+      await _rainPlayer.setReleaseMode(ReleaseMode.loop);
+      await _rainPlayer.setVolume(0.34);
+      if (_rainEnabled) {
+        await _rainPlayer.play(UrlSource(_rainAudioUrl));
+      }
+    } catch (error) {
+      debugPrint('Rain audio could not start: $error');
+    }
+
+    try {
+      await _musicPlayer.setReleaseMode(ReleaseMode.loop);
+      await _musicPlayer.setVolume(0.13);
+      if (_musicEnabled) {
+        await _musicPlayer.play(UrlSource(_musicAudioUrl));
+      }
+    } catch (error) {
+      debugPrint('Ambient music could not start: $error');
+    }
+  }
+
+  Future<void> _toggleRain() async {
+    final enabled = !_rainEnabled;
+    setState(() => _rainEnabled = enabled);
+
+    try {
+      if (enabled) {
+        await _rainPlayer.setReleaseMode(ReleaseMode.loop);
+        await _rainPlayer.setVolume(0.34);
+        await _rainPlayer.play(UrlSource(_rainAudioUrl));
+      } else {
+        await _rainPlayer.pause();
+      }
+    } catch (error) {
+      debugPrint('Rain audio toggle failed: $error');
+      _showAudioMessage();
+    }
+  }
+
+  Future<void> _toggleMusic() async {
+    final enabled = !_musicEnabled;
+    setState(() => _musicEnabled = enabled);
+
+    try {
+      if (enabled) {
+        await _musicPlayer.setReleaseMode(ReleaseMode.loop);
+        await _musicPlayer.setVolume(0.13);
+        await _musicPlayer.play(UrlSource(_musicAudioUrl));
+      } else {
+        await _musicPlayer.pause();
+      }
+    } catch (error) {
+      debugPrint('Music toggle failed: $error');
+      _showAudioMessage();
+    }
+  }
+
+  void _showAudioMessage() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('تعذر تحميل الصوت. تحقق من اتصال الإنترنت.'),
+        duration: Duration(seconds: 3),
+      ),
+    );
   }
 
   @override
   void dispose() {
-    _animationTimer?.cancel();
+    _animationReturnTimer?.cancel();
     _weatherController.dispose();
+    unawaited(_rainPlayer.dispose());
+    unawaited(_musicPlayer.dispose());
     super.dispose();
   }
 
@@ -87,43 +167,51 @@ class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateM
     _startViewerCheck();
   }
 
-  void _react(String animation) {
+  Future<void> _playAction(String animation, {int seconds = 5}) async {
+    final token = ++_actionToken;
+    _animationReturnTimer?.cancel();
+
+    // Reset first so the same gift can replay the same animation.
+    if (_animationName == animation) {
+      setState(() => _animationName = 'Idle');
+      await Future.delayed(const Duration(milliseconds: 180));
+    }
+
+    if (!mounted || token != _actionToken) return;
+
     setState(() => _animationName = animation);
+    _animationReturnTimer = Timer(Duration(seconds: seconds), () {
+      if (mounted && token == _actionToken) {
+        setState(() => _animationName = 'Idle');
+      }
+    });
   }
 
   void _addGift() {
-    setState(() {
-      gifts++;
-      _animationName = 'Rear';
-    });
+    setState(() => gifts++);
+    _playAction('Graze', seconds: 7);
   }
 
   void _addLike() {
-    setState(() {
-      likes++;
-      _animationName = 'Trot';
-    });
+    setState(() => likes++);
+    _playAction('Trot', seconds: 4);
   }
 
   void _addFollower() {
-    setState(() {
-      followers++;
-      _animationName = 'Idle';
-    });
+    setState(() => followers++);
+    _playAction('Walk', seconds: 5);
   }
 
   void _addShare() {
-    setState(() {
-      shares++;
-      _animationName = 'Gallop';
-    });
+    setState(() => shares++);
+    _playAction('Trot', seconds: 4);
   }
 
   Widget _counter(IconData icon, String label, int value) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.55),
+        color: Colors.black.withValues(alpha: 0.48),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white24),
       ),
@@ -160,15 +248,97 @@ class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateM
     );
   }
 
+  Widget _soundToggle({
+    required String label,
+    required bool enabled,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: ElevatedButton.icon(
+          onPressed: onPressed,
+          icon: Icon(enabled ? icon : Icons.volume_off, size: 16),
+          label: Text(
+            enabled ? label : '$label مغلق',
+            style: const TextStyle(fontSize: 11),
+          ),
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            backgroundColor:
+                enabled ? const Color(0xFF315B3E) : const Color(0xFF424242),
+            foregroundColor: Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.sizeOf(context).height;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF244D31),
+      backgroundColor: const Color(0xFF243E32),
       body: Stack(
         fit: StackFit.expand,
         children: [
           Positioned.fill(
-            child: Image.asset('assets/meadow.jpg', fit: BoxFit.cover),
+            child: Image.network(
+              _backgroundUrl,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              filterQuality: FilterQuality.high,
+              gaplessPlayback: true,
+              errorBuilder: (context, error, stackTrace) {
+                return Image.asset('assets/meadow.jpg', fit: BoxFit.cover);
+              },
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.23),
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.20),
+                    ],
+                    stops: const [0.0, 0.56, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: screenHeight * 0.12,
+            bottom: screenHeight * 0.17,
+            child: ModelViewer(
+              key: ValueKey('donkey-model-viewer-$_viewerAttempt'),
+              src: 'assets/donkey.glb',
+              alt: 'حمار ثلاثي الأبعاد',
+              loading: Loading.eager,
+              reveal: Reveal.auto,
+              ar: false,
+              autoPlay: true,
+              autoRotate: false,
+              cameraControls: false,
+              cameraOrbit: '18deg 75deg 245%',
+              fieldOfView: '40deg',
+              animationName: _animationName,
+              animationCrossfadeDuration: 700,
+              shadowIntensity: 1.0,
+              shadowSoftness: 0.85,
+              exposure: 1.1,
+              debugLogging: false,
+              backgroundColor: Colors.transparent,
+            ),
           ),
           Positioned.fill(
             child: IgnorePointer(
@@ -180,27 +350,11 @@ class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
-          ModelViewer(
-            key: ValueKey('donkey-model-viewer-$_viewerAttempt'),
-            src: 'assets/donkey.glb',
-            alt: '3D donkey',
-            loading: Loading.eager,
-            reveal: Reveal.auto,
-            ar: false,
-            autoPlay: true,
-            autoRotate: false,
-            cameraControls: false,
-            cameraOrbit: '0deg 75deg 190%',
-            fieldOfView: '35deg',
-            animationName: _animationName,
-            debugLogging: true,
-            backgroundColor: Colors.transparent,
-          ),
           if (_showViewerHelp)
             Positioned(
               left: 24,
               right: 24,
-              top: MediaQuery.of(context).size.height * 0.43,
+              top: screenHeight * 0.43,
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -238,6 +392,13 @@ class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateM
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black87,
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
                         ),
                       ),
                       Container(
@@ -272,14 +433,15 @@ class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateM
                   margin: const EdgeInsets.fromLTRB(10, 0, 10, 12),
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.68),
+                    color: Colors.black.withValues(alpha: 0.70),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: Colors.white24),
                   ),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'أزرار تجربة العدادات والحركات',
+                        'جرّب حركات الحمار',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
@@ -289,6 +451,23 @@ class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateM
                           _testButton('إعجاب', Icons.favorite, _addLike),
                           _testButton('متابعة', Icons.person_add, _addFollower),
                           _testButton('مشاركة', Icons.share, _addShare),
+                        ],
+                      ),
+                      const SizedBox(height: 7),
+                      Row(
+                        children: [
+                          _soundToggle(
+                            label: 'صوت المطر',
+                            enabled: _rainEnabled,
+                            icon: Icons.water_drop,
+                            onPressed: _toggleRain,
+                          ),
+                          _soundToggle(
+                            label: 'الموسيقى',
+                            enabled: _musicEnabled,
+                            icon: Icons.music_note,
+                            onPressed: _toggleMusic,
+                          ),
                         ],
                       ),
                     ],
@@ -303,108 +482,9 @@ class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateM
   }
 }
 
-class _MountainMeadowBackground extends StatelessWidget {
-  const _MountainMeadowBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _MeadowPainter(),
-      child: const SizedBox.expand(),
-    );
-  }
-}
-
-class _MeadowPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final sky = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFF5EA4D8), Color(0xFFB9D8E5), Color(0xFF8CBF75)],
-      ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, sky);
-
-    final mountain = Path()
-      ..moveTo(0, h * 0.43)
-      ..lineTo(w * 0.18, h * 0.28)
-      ..lineTo(w * 0.30, h * 0.34)
-      ..lineTo(w * 0.53, h * 0.17)
-      ..lineTo(w * 0.76, h * 0.33)
-      ..lineTo(w, h * 0.25)
-      ..lineTo(w, h * 0.58)
-      ..lineTo(0, h * 0.58)
-      ..close();
-    canvas.drawPath(mountain, Paint()..color = const Color(0xFF526D79));
-
-    final snow = Path()
-      ..moveTo(w * 0.53, h * 0.17)
-      ..lineTo(w * 0.44, h * 0.31)
-      ..lineTo(w * 0.51, h * 0.28)
-      ..lineTo(w * 0.56, h * 0.33)
-      ..lineTo(w * 0.62, h * 0.29)
-      ..lineTo(w * 0.76, h * 0.33)
-      ..close();
-    canvas.drawPath(snow, Paint()..color = const Color(0xFFE8F0E9));
-
-    final farGrass = Paint()..color = const Color(0xFF5E9B55);
-    canvas.drawRect(
-      Rect.fromLTWH(0, h * 0.48, w, h * 0.52),
-      farGrass,
-    );
-
-    final hill = Path()
-      ..moveTo(0, h * 0.60)
-      ..quadraticBezierTo(w * 0.42, h * 0.46, w, h * 0.58)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(hill, Paint()..color = const Color(0xFF397A3C));
-
-    final random = math.Random(12);
-    for (int i = 0; i < 230; i++) {
-      final x = random.nextDouble() * w;
-      final y = h * (0.57 + random.nextDouble() * 0.43);
-      final length = 5 + random.nextDouble() * 13;
-      final paint = Paint()
-        ..color = [
-          const Color(0xFF8DBB4E),
-          const Color(0xFFB2C95B),
-          const Color(0xFF286A37),
-          const Color(0xFFD0C96A),
-        ][i % 4]
-        ..strokeWidth = 1.4
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(Offset(x, y), Offset(x - 2, y - length), paint);
-    }
-
-    final treePaint = Paint()..color = const Color(0xFF214C3A);
-    for (final x in [w * 0.08, w * 0.88, w * 0.96, w * 0.18]) {
-      final baseY = h * (x < w * 0.2 ? 0.60 : 0.57);
-      canvas.drawRect(
-        Rect.fromLTWH(x - 3, baseY - 48, 6, 48),
-        Paint()..color = const Color(0xFF594B37),
-      );
-      final tree = Path()
-        ..moveTo(x, baseY - 125)
-        ..lineTo(x - 30, baseY - 45)
-        ..lineTo(x + 30, baseY - 45)
-        ..close();
-      canvas.drawPath(tree, treePaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-
 class _WeatherPainter extends CustomPainter {
   final double progress;
+
   _WeatherPainter({required this.progress});
 
   @override
@@ -412,77 +492,50 @@ class _WeatherPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // Soft drifting mist across the distant hills.
-    for (int i = 0; i < 4; i++) {
-      final y = h * (0.34 + i * 0.105);
-      final shift = ((progress * 1.15 + i * 0.29) % 1.35) * w - w * 0.25;
-      final rect = Rect.fromLTWH(shift, y, w * 0.72, h * 0.055);
-      final mist = Paint()
-        ..shader = LinearGradient(
-          colors: [
-            Colors.white.withValues(alpha: 0.0),
-            Colors.white.withValues(alpha: 0.22),
-            Colors.white.withValues(alpha: 0.0),
-          ],
-        ).createShader(rect)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 13);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(50)),
-        mist,
-      );
-    }
+    // Lighter, smaller drops so the rain feels distant rather than graphic.
+    for (int i = 0; i < 82; i++) {
+      final x = ((i * 97.0 + progress * w * 0.42) % (w + 28)) - 14;
+      final y = ((i * 151.0 + progress * h * 1.35) % (h * 0.78 + 30)) - 15;
+      final length = 5.5 + (i % 4) * 1.2;
+      final opacity = 0.11 + (i % 3) * 0.025;
+      final rain = Paint()
+        ..color = Colors.white.withValues(alpha: opacity)
+        ..strokeWidth = 0.85
+        ..strokeCap = StrokeCap.round;
 
-    // Fine rain, slanting slightly with the wind.
-    final rain = Paint()
-      ..color = const Color(0xB9E5F1FF)
-      ..strokeWidth = 1.15
-      ..strokeCap = StrokeCap.round;
-    for (int i = 0; i < 155; i++) {
-      final x0 = ((i * 73.0 + progress * w * 1.6) % (w + 50)) - 25;
-      final y0 = ((i * 137.0 + progress * h * 2.7) % (h + 40)) - 20;
-      final length = 9.0 + (i % 5) * 2.5;
       canvas.drawLine(
-        Offset(x0, y0),
-        Offset(x0 - 4.0, y0 + length),
+        Offset(x, y),
+        Offset(x - 1.8, y + length),
         rain,
       );
     }
 
-    // Small distant birds flying in a loose flock.
-    for (int i = 0; i < 5; i++) {
-      final travel = (progress * 0.72 + i * 0.205) % 1.25;
-      final x = travel * (w + 100) - 50;
-      final y = h * (0.22 + (i % 3) * 0.045) +
-          math.sin((progress * math.pi * 2) + i) * 7;
-      final scale = 0.55 + (i % 3) * 0.12;
-      final wing = math.sin(progress * math.pi * 4 + i * 0.9) * 5;
+    // Three small silhouettes move slowly across the distant sky.
+    for (int i = 0; i < 3; i++) {
+      final travel = (progress * 0.48 + i * 0.37) % 1.18;
+      final x = travel * (w + 70) - 35;
+      final y = h * (0.19 + i * 0.035) +
+          math.sin(progress * math.pi * 2 + i) * 2.5;
+      final scale = 0.42 + i * 0.08;
+      final wing = math.sin(progress * math.pi * 4 + i * 0.8) * 2.8;
+
       final bird = Paint()
-        ..color = const Color(0xD91C2C35)
+        ..color = const Color(0x9A26363B)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0 * scale
+        ..strokeWidth = 1.5 * scale
         ..strokeCap = StrokeCap.round;
+
       final path = Path()
-        ..moveTo(x - 10 * scale, y + wing * scale)
-        ..quadraticBezierTo(x - 5 * scale, y - 5 * scale, x, y)
-        ..quadraticBezierTo(x + 5 * scale, y - 5 * scale, x + 10 * scale, y + wing * scale);
+        ..moveTo(x - 8 * scale, y + wing * scale)
+        ..quadraticBezierTo(x - 4 * scale, y - 3 * scale, x, y)
+        ..quadraticBezierTo(
+          x + 4 * scale,
+          y - 3 * scale,
+          x + 8 * scale,
+          y + wing * scale,
+        );
       canvas.drawPath(path, bird);
     }
-
-    // Subtle rain haze near the lower meadow.
-    final hazeRect = Rect.fromLTWH(0, h * 0.69, w, h * 0.20);
-    canvas.drawRect(
-      hazeRect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.00),
-            Colors.blueGrey.withValues(alpha: 0.10),
-            Colors.white.withValues(alpha: 0.03),
-          ],
-        ).createShader(hazeRect),
-    );
   }
 
   @override
