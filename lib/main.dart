@@ -329,7 +329,7 @@ class _LiveScreenState extends State<LiveScreen>
               autoPlay: true,
               autoRotate: false,
               cameraControls: false,
-              cameraOrbit: '18deg 75deg 245%',
+              cameraOrbit: '18deg 75deg 320%',
               fieldOfView: '40deg',
               animationName: _animationName,
               animationCrossfadeDuration: 700,
