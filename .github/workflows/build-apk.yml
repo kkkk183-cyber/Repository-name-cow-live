@@ -33,32 +33,33 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
+          import xml.etree.ElementTree as ET
 
           p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
+          tree = ET.parse(p)
+          root = tree.getroot()
 
-          if "android.permission.INTERNET" not in s:
-              s, count = re.subn(
-                  r"(<manifest\\b[^>]*>)",
-                  r'\\1\\n    <uses-permission android:name="android.permission.INTERNET" />',
-                  s,
-                  count=1
-              )
-              if count != 1:
-                  raise SystemExit("Could not safely add INTERNET permission")
+          android_ns = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", android_ns)
 
-          if "android:usesCleartextTraffic" not in s:
-              s, count = re.subn(
-                  r"<application\\b",
-                  '<application android:usesCleartextTraffic="true"',
-                  s,
-                  count=1
-              )
-              if count != 1:
-                  raise SystemExit("Could not safely update application tag")
+          permission = "android.permission.INTERNET"
+          if not any(
+              node.tag == "uses-permission"
+              and node.get(f"{{{android_ns}}}name") == permission
+              for node in root.findall("uses-permission")
+          ):
+              node = ET.Element("uses-permission")
+              node.set(f"{{{android_ns}}}name", permission)
+              root.insert(0, node)
 
-          p.write_text(s)
+          application = root.find("application")
+          if application is None:
+              raise SystemExit("AndroidManifest.xml has no application element")
+          application.set(f"{{{android_ns}}}usesCleartextTraffic", "true")
+
+          tree.write(p, encoding="utf-8", xml_declaration=True)
+          ET.parse(p)
+          print("Android manifest XML is valid; INTERNET permission configured.")
           PY
 
       - name: Get dependencies
