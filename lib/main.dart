@@ -240,7 +240,7 @@ class _LiveScreenState extends State<LiveScreen>
           label: Text(label, style: const TextStyle(fontSize: 11)),
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            backgroundColor: const Color(0xFF315B3E),
+            backgroundColor: const Color(0xFF174B70),
             foregroundColor: Colors.white,
           ),
         ),
@@ -267,7 +267,7 @@ class _LiveScreenState extends State<LiveScreen>
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 9),
             backgroundColor:
-                enabled ? const Color(0xFF315B3E) : const Color(0xFF424242),
+                enabled ? const Color(0xFF174B70) : const Color(0xFF424242),
             foregroundColor: Colors.white,
           ),
         ),
@@ -280,20 +280,13 @@ class _LiveScreenState extends State<LiveScreen>
     final screenHeight = MediaQuery.sizeOf(context).height;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF243E32),
+      backgroundColor: const Color(0xFF071B2C),
       body: Stack(
         fit: StackFit.expand,
         children: [
           Positioned.fill(
-            child: Image.network(
-              _backgroundUrl,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-              filterQuality: FilterQuality.high,
-              gaplessPlayback: true,
-              errorBuilder: (context, error, stackTrace) {
-                return Image.asset('assets/meadow.jpg', fit: BoxFit.cover);
-              },
+            child: CustomPaint(
+              painter: _WorldBackdropPainter(),
             ),
           ),
           Positioned.fill(
@@ -320,7 +313,7 @@ class _LiveScreenState extends State<LiveScreen>
             top: screenHeight * 0.12,
             bottom: screenHeight * 0.17,
             child: ModelViewer(
-              key: ValueKey('donkey-model-viewer-$_viewerAttempt'),
+              key: ValueKey('human-model-viewer-$_viewerAttempt'),
               src: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb',
               alt: 'شخصية بشرية ثلاثية الأبعاد',
               loading: Loading.eager,
@@ -331,8 +324,6 @@ class _LiveScreenState extends State<LiveScreen>
               cameraControls: false,
               cameraOrbit: '18deg 75deg 320%',
               fieldOfView: '40deg',
-              animationName: _animationName,
-              animationCrossfadeDuration: 700,
               shadowIntensity: 1.0,
               shadowSoftness: 0.85,
               exposure: 1.1,
@@ -340,16 +331,7 @@ class _LiveScreenState extends State<LiveScreen>
               backgroundColor: Colors.transparent,
             ),
           ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: _weatherController,
-                builder: (context, child) => CustomPaint(
-                  painter: _WeatherPainter(progress: _weatherController.value),
-                ),
-              ),
-            ),
-          ),
+
           if (_showViewerHelp)
             Positioned(
               left: 24,
@@ -480,6 +462,71 @@ class _LiveScreenState extends State<LiveScreen>
       ),
     );
   }
+}
+
+class _WorldBackdropPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final bg = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF061827), Color(0xFF123C58), Color(0xFF071522)],
+      ).createShader(rect);
+    canvas.drawRect(rect, bg);
+
+    final center = Offset(size.width * 0.5, size.height * 0.47);
+    final radius = size.width * 0.43;
+    final globePaint = Paint()
+      ..shader = RadialGradient(
+        colors: [Color(0xFF277FA0).withValues(alpha: 0.48), Color(0xFF0B3049).withValues(alpha: 0.10)],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, globePaint);
+
+    final line = Paint()
+      ..color = const Color(0xFF9BD8E8).withValues(alpha: 0.20)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    canvas.drawCircle(center, radius, line);
+    for (int i = 1; i <= 3; i++) {
+      final ry = radius * i / 4;
+      canvas.drawOval(Rect.fromCenter(center: center, width: radius * 2, height: ry * 2), line);
+    }
+    for (double factor in [0.35, 0.68]) {
+      canvas.drawOval(Rect.fromCenter(center: center, width: radius * factor, height: radius * 2), line);
+    }
+
+    final land = Paint()
+      ..color = const Color(0xFF69A98C).withValues(alpha: 0.62)
+      ..style = PaintingStyle.fill;
+    final continents = <List<Offset>>[
+      [Offset(-0.78,-0.42),Offset(-0.58,-0.62),Offset(-0.36,-0.48),Offset(-0.31,-0.22),Offset(-0.48,-0.02),Offset(-0.55,0.25),Offset(-0.72,0.12),Offset(-0.84,-0.14)],
+      [Offset(-0.28,0.08),Offset(-0.10,0.14),Offset(-0.02,0.40),Offset(-0.18,0.76),Offset(-0.34,0.48)],
+      [Offset(0.02,-0.52),Offset(0.28,-0.66),Offset(0.48,-0.48),Offset(0.38,-0.22),Offset(0.16,-0.18),Offset(0.02,-0.30)],
+      [Offset(0.12,-0.12),Offset(0.38,-0.22),Offset(0.58,-0.02),Offset(0.48,0.35),Offset(0.25,0.52),Offset(0.08,0.22)],
+      [Offset(0.54,-0.52),Offset(0.80,-0.44),Offset(0.88,-0.18),Offset(0.68,-0.10),Offset(0.52,-0.28)],
+    ];
+    for (final points in continents) {
+      final path = Path();
+      for (int i = 0; i < points.length; i++) {
+        final p = Offset(center.dx + points[i].dx * radius, center.dy + points[i].dy * radius);
+        if (i == 0) { path.moveTo(p.dx, p.dy); } else { path.lineTo(p.dx, p.dy); }
+      }
+      path.close();
+      canvas.drawPath(path, land);
+    }
+
+    final stars = Paint()..color = Colors.white.withValues(alpha: 0.55);
+    for (int i = 0; i < 42; i++) {
+      final x = (i * 73.0 % size.width);
+      final y = (i * 131.0 % (size.height * 0.9));
+      canvas.drawCircle(Offset(x, y), i % 4 == 0 ? 1.5 : 0.8, stars);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WorldBackdropPainter oldDelegate) => false;
 }
 
 class _WeatherPainter extends CustomPainter {
