@@ -39,6 +39,13 @@ It returns `server_url` and `participant_token` for the client to use with `live
 
 Never trust a client-sent gift event as proof of payment. Never ship LiveKit API secrets in the app. Add rate limits, reporting/blocking, age and content policies, and store billing compliance before public launch.
 
+## Background and audio sources
+- Meadow photograph: Ben Kupke, Unsplash, used under the Unsplash License: https://unsplash.com/photos/wooden-fence-in-a-green-meadow-with-mountains-behind-13QwAXAD33o
+- Rain recording: “Rain (1).ogg” by ezwa, released to the public domain: https://commons.wikimedia.org/wiki/File:Rain_(1).ogg
+- Ambient music: “Promise.ogg” by Keith Adler, released to the public domain: https://commons.wikimedia.org/wiki/File:Promise.ogg
+
+The meadow photograph and the two audio tracks are loaded from the internet, so they require an internet connection.
+
 ## Current references
 - LiveKit Flutter SDK: https://docs.livekit.io/reference/client-sdk-flutter/index.html
 - LiveKit Flutter quickstart: https://docs.livekit.io/transport/sdk-platforms/flutter/
