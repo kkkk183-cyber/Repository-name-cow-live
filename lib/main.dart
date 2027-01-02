@@ -30,7 +30,7 @@ class LiveScreen extends StatefulWidget {
   State<LiveScreen> createState() => _LiveScreenState();
 }
 
-class _LiveScreenState extends State<LiveScreen> {
+class _LiveScreenState extends State<LiveScreen> with SingleTickerProviderStateMixin {
   bool _showViewerHelp = false;
   int _viewerAttempt = 0;
   int gifts = 0;
@@ -50,10 +50,12 @@ class _LiveScreenState extends State<LiveScreen> {
   int _cycleIndex = 0;
   String _animationName = 'Idle';
   Timer? _animationTimer;
+  late final AnimationController _weatherController;
 
   @override
   void initState() {
     super.initState();
+    _weatherController = AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat();
     _startViewerCheck();
     _animationTimer = Timer.periodic(const Duration(seconds: 7), (_) {
       if (!mounted) return;
@@ -67,6 +69,7 @@ class _LiveScreenState extends State<LiveScreen> {
   @override
   void dispose() {
     _animationTimer?.cancel();
+    _weatherController.dispose();
     super.dispose();
   }
 
@@ -167,6 +170,16 @@ class _LiveScreenState extends State<LiveScreen> {
           Positioned.fill(
             child: Image.asset('assets/meadow.jpg', fit: BoxFit.cover),
           ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _weatherController,
+                builder: (context, child) => CustomPaint(
+                  painter: _WeatherPainter(progress: _weatherController.value),
+                ),
+              ),
+            ),
+          ),
           ModelViewer(
             key: ValueKey('donkey-model-viewer-$_viewerAttempt'),
             src: 'assets/donkey.glb',
@@ -176,7 +189,9 @@ class _LiveScreenState extends State<LiveScreen> {
             ar: false,
             autoPlay: true,
             autoRotate: false,
-            cameraControls: true,
+            cameraControls: false,
+            cameraOrbit: '0deg 75deg 190%',
+            fieldOfView: '35deg',
             animationName: _animationName,
             debugLogging: true,
             backgroundColor: Colors.transparent,
@@ -385,4 +400,92 @@ class _MeadowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+
+class _WeatherPainter extends CustomPainter {
+  final double progress;
+  _WeatherPainter({required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Soft drifting mist across the distant hills.
+    for (int i = 0; i < 4; i++) {
+      final y = h * (0.34 + i * 0.105);
+      final shift = ((progress * 1.15 + i * 0.29) % 1.35) * w - w * 0.25;
+      final rect = Rect.fromLTWH(shift, y, w * 0.72, h * 0.055);
+      final mist = Paint()
+        ..shader = LinearGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.0),
+            Colors.white.withValues(alpha: 0.22),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(rect)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 13);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(50)),
+        mist,
+      );
+    }
+
+    // Fine rain, slanting slightly with the wind.
+    final rain = Paint()
+      ..color = const Color(0xB9E5F1FF)
+      ..strokeWidth = 1.15
+      ..strokeCap = StrokeCap.round;
+    for (int i = 0; i < 155; i++) {
+      final x0 = ((i * 73.0 + progress * w * 1.6) % (w + 50)) - 25;
+      final y0 = ((i * 137.0 + progress * h * 2.7) % (h + 40)) - 20;
+      final length = 9.0 + (i % 5) * 2.5;
+      canvas.drawLine(
+        Offset(x0, y0),
+        Offset(x0 - 4.0, y0 + length),
+        rain,
+      );
+    }
+
+    // Small distant birds flying in a loose flock.
+    for (int i = 0; i < 5; i++) {
+      final travel = (progress * 0.72 + i * 0.205) % 1.25;
+      final x = travel * (w + 100) - 50;
+      final y = h * (0.22 + (i % 3) * 0.045) +
+          math.sin((progress * math.pi * 2) + i) * 7;
+      final scale = 0.55 + (i % 3) * 0.12;
+      final wing = math.sin(progress * math.pi * 4 + i * 0.9) * 5;
+      final bird = Paint()
+        ..color = const Color(0xD91C2C35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0 * scale
+        ..strokeCap = StrokeCap.round;
+      final path = Path()
+        ..moveTo(x - 10 * scale, y + wing * scale)
+        ..quadraticBezierTo(x - 5 * scale, y - 5 * scale, x, y)
+        ..quadraticBezierTo(x + 5 * scale, y - 5 * scale, x + 10 * scale, y + wing * scale);
+      canvas.drawPath(path, bird);
+    }
+
+    // Subtle rain haze near the lower meadow.
+    final hazeRect = Rect.fromLTWH(0, h * 0.69, w, h * 0.20);
+    canvas.drawRect(
+      hazeRect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.00),
+            Colors.blueGrey.withValues(alpha: 0.10),
+            Colors.white.withValues(alpha: 0.03),
+          ],
+        ).createShader(hazeRect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _WeatherPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
