@@ -48,7 +48,7 @@ class _LiveScreenState extends State<LiveScreen>
   int followers = 0;
   int shares = 0;
 
-  String _animationName = 'Idle';
+  String _animationName = 'Walk';
   Timer? _animationReturnTimer;
   int _actionToken = 0;
 
@@ -171,30 +171,24 @@ class _LiveScreenState extends State<LiveScreen>
     final token = ++_actionToken;
     _animationReturnTimer?.cancel();
 
-    // Reset first so the same gift can replay the same animation.
-    if (_animationName == animation) {
-      setState(() => _animationName = 'Idle');
-      await Future.delayed(const Duration(milliseconds: 180));
-    }
-
     if (!mounted || token != _actionToken) return;
 
     setState(() => _animationName = animation);
     _animationReturnTimer = Timer(Duration(seconds: seconds), () {
       if (mounted && token == _actionToken) {
-        setState(() => _animationName = 'Idle');
+        setState(() => _animationName = 'Walk');
       }
     });
   }
 
   void _addGift() {
     setState(() => gifts++);
-    _playAction('Graze', seconds: 7);
+    _playAction('Run', seconds: 7);
   }
 
   void _addLike() {
     setState(() => likes++);
-    _playAction('Trot', seconds: 4);
+    _playAction('Walk', seconds: 4);
   }
 
   void _addFollower() {
@@ -204,7 +198,7 @@ class _LiveScreenState extends State<LiveScreen>
 
   void _addShare() {
     setState(() => shares++);
-    _playAction('Trot', seconds: 4);
+    _playAction('Run', seconds: 4);
   }
 
   Widget _counter(IconData icon, String label, int value) {
@@ -352,11 +346,13 @@ class _LiveScreenState extends State<LiveScreen>
             bottom: screenHeight * 0.17,
             child: ModelViewer(
               key: ValueKey('human-model-viewer-$_viewerAttempt'),
-              src: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb',
+              src: 'https://grab3d.com/dl/hiker-rigged/hiker-rigged.glb',
               alt: 'شخصية بشرية ثلاثية الأبعاد',
               loading: Loading.eager,
               reveal: Reveal.auto,
               ar: false,
+              animationName: _animationName,
+              animationCrossfadeDuration: 250,
               autoPlay: true,
               autoRotate: false,
               cameraControls: false,
