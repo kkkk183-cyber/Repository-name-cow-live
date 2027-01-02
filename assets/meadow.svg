@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2588d0"/><stop offset=".58" stop-color="#b7d9e7"/><stop offset="1" stop-color="#e4e9d8"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#617b83"/><stop offset="1" stop-color="#344e4a"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#7dbb52"/><stop offset="1" stop-color="#245f32"/></linearGradient>
+ <linearGradient id="trunk" x2="1"><stop stop-color="#493728"/><stop offset=".5" stop-color="#8b6844"/><stop offset="1" stop-color="#382b22"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+ <g id="pine"><path d="M0 0 L-65 145 H65 Z" fill="#174b38"/><path d="M0 42 L-50 160 H50 Z" fill="#206044"/><rect x="-5" y="140" width="10" height="55" fill="#62452d"/></g>
+ <g id="leaf"><ellipse rx="18" ry="8" fill="#397b3d" transform="rotate(-28)"/><ellipse rx="15" ry="7" fill="#78a94c" transform="translate(16 -8) rotate(22)"/></g>
+</defs>
+<rect width="900" height="1600" fill="url(#sky)"/>
+<g fill="#fff" opacity=".55" filter="url(#soft)"><ellipse cx="190" cy="180" rx="150" ry="34"/><ellipse cx="650" cy="250" rx="170" ry="38"/><ellipse cx="460" cy="110" rx="120" ry="25"/></g>
+<path d="M0 700 L130 440 250 560 405 260 555 520 690 390 900 560 V930 H0Z" fill="#5c7379"/>
+<path d="M285 470 L405 260 520 470 454 430 408 505 375 440Z" fill="#e8eee9"/>
+<path d="M0 790 Q180 650 350 760 T700 730 T900 760 V1100 H0Z" fill="#507d4d"/>
+<path d="M0 890 Q210 770 430 875 T900 850 V1600 H0Z" fill="url(#grass)"/>
+<path d="M0 1050 Q230 900 470 1040 T900 1000 V1600 H0Z" fill="#367b3d" opacity=".8"/>
+<g opacity=".95"><use href="#pine" x="95" y="785" transform="translate(0 0) scale(1.1)"/><use href="#pine" x="190" y="820" transform="scale(.85) translate(34 145)"/><use href="#pine" x="780" y="760" transform="scale(1.35) translate(-205 -200)"/><use href="#pine" x="850" y="790" transform="scale(1.05) translate(-40 -40)"/></g>
+<!-- large leafy tree framing the left side -->
+<path d="M45 0 Q20 220 80 450 L115 450 Q70 210 115 0Z" fill="url(#trunk)"/>
+<g><path d="M70 330 Q160 190 250 95 M85 245 Q35 140 20 65 M95 185 Q180 125 225 40" fill="none" stroke="#59432e" stroke-width="20" stroke-linecap="round"/>
+<g><use href="#leaf" x="50" y="65"/><use href="#leaf" x="125" y="50"/><use href="#leaf" x="210" y="80"/><use href="#leaf" x="275" y="130"/><use href="#leaf" x="40" y="180"/><use href="#leaf" x="145" y="175"/><use href="#leaf" x="235" y="220"/><use href="#leaf" x="310" y="65"/><use href="#leaf" x="350" y="150"/><use href="#leaf" x="95" y="280"/><use href="#leaf" x="190" y="260"/></g></g>
+<!-- distant woodland -->
+<g fill="#2e6544" opacity=".9"><path d="M0 830 l35 -150 38 150z M55 850 l42 -180 45 180z M720 830 l55 -200 55 200z M800 850 l45 -170 55 170z"/></g>
+<!-- wooden fence -->
+<g stroke="url(#trunk)" stroke-width="18" stroke-linecap="round"><path d="M0 1000 H900 M0 1080 H900"/><path d="M85 930 V1160 M290 930 V1160 M520 930 V1160 M755 930 V1160"/></g>
+<g stroke="#b18b5d" stroke-width="4" opacity=".6"><path d="M0 990 H900 M0 1070 H900"/></g>
+<!-- flowers and long grass -->
+<g stroke="#b8ce5d" stroke-width="4" fill="none" opacity=".9"><path d="M70 1500 l-12 -45 m28 70 l-3 -50 m120 80 l-10 -60 m80 20 l8 -48 m140 55 l-5 -64 m190 85 l-12 -70 m150 20 l7 -54 m80 90 l-10 -65"/></g>
+<g fill="#fff"><circle cx="90" cy="1390" r="7"/><circle cx="104" cy="1382" r="6"/><circle cx="96" cy="1372" r="6"/><circle cx="520" cy="1450" r="7"/><circle cx="535" cy="1442" r="6"/><circle cx="528" cy="1432" r="6"/><circle cx="780" cy="1320" r="7"/></g>
+<g fill="#e6c94e"><circle cx="96" cy="1382" r="4"/><circle cx="528" cy="1442" r="4"/><circle cx="780" cy="1320" r="4"/></g>
+</svg>
