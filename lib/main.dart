@@ -308,21 +308,60 @@ class _LiveScreenState extends State<LiveScreen>
             ),
           ),
           Positioned(
+            left: MediaQuery.sizeOf(context).width * 0.055,
+            top: screenHeight * 0.205,
+            width: MediaQuery.sizeOf(context).width * 0.89,
+            height: MediaQuery.sizeOf(context).width * 0.89,
+            child: IgnorePointer(
+              child: ClipOval(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.network(
+                      'https://commons.wikimedia.org/wiki/Special:Redirect/file/Full%20Earth.png',
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.medium,
+                      cacheWidth: 900,
+                      cacheHeight: 900,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const ColoredBox(color: Color(0xFF0B2940)),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: const Alignment(-0.25, -0.25),
+                          radius: 0.95,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.08),
+                            Colors.black.withValues(alpha: 0.48),
+                          ],
+                          stops: const [0.48, 0.78, 1.0],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
             left: 0,
             right: 0,
             top: screenHeight * 0.12,
             bottom: screenHeight * 0.17,
             child: ModelViewer(
               key: ValueKey('human-model-viewer-$_viewerAttempt'),
-              src: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb',
+              src: 'https://tevy.dev/models/casual-walker/v1/lod0.glb',
               alt: 'شخصية بشرية ثلاثية الأبعاد',
               loading: Loading.eager,
               reveal: Reveal.auto,
               ar: false,
               autoPlay: true,
+              animationName: 'walk',
               autoRotate: false,
               cameraControls: false,
-              cameraOrbit: '18deg 75deg 320%',
+              cameraOrbit: '0deg 75deg 430%',
               fieldOfView: '40deg',
               shadowIntensity: 1.0,
               shadowSoftness: 0.85,
@@ -472,52 +511,11 @@ class _WorldBackdropPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFF061827), Color(0xFF123C58), Color(0xFF071522)],
+        colors: [Color(0xFF020B16), Color(0xFF09253A), Color(0xFF061522)],
       ).createShader(rect);
     canvas.drawRect(rect, bg);
 
-    final center = Offset(size.width * 0.5, size.height * 0.47);
-    final radius = size.width * 0.43;
-    final globePaint = Paint()
-      ..shader = RadialGradient(
-        colors: [Color(0xFF277FA0).withValues(alpha: 0.48), Color(0xFF0B3049).withValues(alpha: 0.10)],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawCircle(center, radius, globePaint);
-
-    final line = Paint()
-      ..color = const Color(0xFF9BD8E8).withValues(alpha: 0.20)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1;
-    canvas.drawCircle(center, radius, line);
-    for (int i = 1; i <= 3; i++) {
-      final ry = radius * i / 4;
-      canvas.drawOval(Rect.fromCenter(center: center, width: radius * 2, height: ry * 2), line);
-    }
-    for (double factor in [0.35, 0.68]) {
-      canvas.drawOval(Rect.fromCenter(center: center, width: radius * factor, height: radius * 2), line);
-    }
-
-    final land = Paint()
-      ..color = const Color(0xFF69A98C).withValues(alpha: 0.62)
-      ..style = PaintingStyle.fill;
-    final continents = <List<Offset>>[
-      [Offset(-0.78,-0.42),Offset(-0.58,-0.62),Offset(-0.36,-0.48),Offset(-0.31,-0.22),Offset(-0.48,-0.02),Offset(-0.55,0.25),Offset(-0.72,0.12),Offset(-0.84,-0.14)],
-      [Offset(-0.28,0.08),Offset(-0.10,0.14),Offset(-0.02,0.40),Offset(-0.18,0.76),Offset(-0.34,0.48)],
-      [Offset(0.02,-0.52),Offset(0.28,-0.66),Offset(0.48,-0.48),Offset(0.38,-0.22),Offset(0.16,-0.18),Offset(0.02,-0.30)],
-      [Offset(0.12,-0.12),Offset(0.38,-0.22),Offset(0.58,-0.02),Offset(0.48,0.35),Offset(0.25,0.52),Offset(0.08,0.22)],
-      [Offset(0.54,-0.52),Offset(0.80,-0.44),Offset(0.88,-0.18),Offset(0.68,-0.10),Offset(0.52,-0.28)],
-    ];
-    for (final points in continents) {
-      final path = Path();
-      for (int i = 0; i < points.length; i++) {
-        final p = Offset(center.dx + points[i].dx * radius, center.dy + points[i].dy * radius);
-        if (i == 0) { path.moveTo(p.dx, p.dy); } else { path.lineTo(p.dx, p.dy); }
-      }
-      path.close();
-      canvas.drawPath(path, land);
-    }
-
-    final stars = Paint()..color = Colors.white.withValues(alpha: 0.55);
+    final stars = Paint()..color = Colors.white.withValues(alpha: 0.48);
     for (int i = 0; i < 42; i++) {
       final x = (i * 73.0 % size.width);
       final y = (i * 131.0 % (size.height * 0.9));
