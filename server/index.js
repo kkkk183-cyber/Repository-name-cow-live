@@ -151,7 +151,7 @@ app.get('/api/tiktok/status', (_req, res) => {
   res.json(tiktokStatus);
 });
 
-app.get('/api/gifts/events', (req, res) => {
+app.get('/api/gifts/events', requireTikTokKey, (req, res) => {
   const after = Math.max(0, Number(req.query.after ?? 0) || 0);
   return res.json({
     events: giftEvents.filter((event) => event.sequence > after),
